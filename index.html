@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7f5">
+<meta name="description" content="Seu controle financeiro pessoal, simples e privado.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Meu Financeiro</title>
+<style>
+:root{--bg:#f4f7f4;--panel:#fff;--text:#18251d;--muted:#718077;--line:#e5ece6;--green:#16834a;--green2:#e8f5ec;--red:#c64c4c;--red2:#fff0ef;--gold:#c69b43;--shadow:0 8px 28px rgba(24,55,35,.07)}
+[data-theme="dark"]{--bg:#111914;--panel:#1b2720;--text:#edf5ef;--muted:#a0afa5;--line:#2b3a30;--green:#62c987;--green2:#203b2b;--red:#ff8585;--red2:#402626;--gold:#e0bc6e;--shadow:0 8px 28px rgba(0,0,0,.18)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:92px}
+button,input,select{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.logo{width:36px;height:36px;border-radius:12px;background:var(--green);color:white;display:grid;place-items:center;font-weight:900}
+.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);width:40px;height:40px;border-radius:13px;font-size:18px}
+main{max-width:760px;margin:auto;padding:18px 16px 30px}
+h1{font-size:23px;margin:4px 0 3px}h2{font-size:17px;margin:0 0 13px}.sub{color:var(--muted);font-size:13px}
+.monthrow{display:flex;justify-content:space-between;align-items:center;margin:14px 0}
+.monthrow input{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:11px;padding:8px 10px}
+.balance{background:linear-gradient(135deg,#126c3d,#229b5b);color:white;border-radius:22px;padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.balance:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff30;border-radius:50%;right:-55px;top:-70px}
+.balance .label{font-size:13px;opacity:.85}.balance .amount{font-size:32px;font-weight:800;letter-spacing:-.7px;margin:5px 0 14px}.balancegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.balancegrid span{display:block;font-size:12px;opacity:.82}.balancegrid strong{font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow);min-width:0}.card .k{font-size:12px;color:var(--muted)}.card .v{font-size:19px;font-weight:750;margin-top:4px;overflow-wrap:anywhere}.green{color:var(--green)}.red{color:var(--red)}
+.section{margin-top:24px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.btn{border:0;background:var(--green);color:white;border-radius:12px;padding:11px 14px;font-weight:700}.btn.secondary{background:var(--green2);color:var(--green)}.btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}.btn.danger{background:var(--red2);color:var(--red)}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.actions button{padding:14px 10px;border-radius:15px;border:1px solid var(--line);background:var(--panel);color:var(--text);text-align:left;font-weight:700}.actions small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.progress{height:9px;background:var(--line);border-radius:20px;overflow:hidden;margin:10px 0 6px}.progress>i{display:block;height:100%;background:var(--green);border-radius:20px;width:0}
+.rowitem{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.dot{width:39px;height:39px;border-radius:13px;background:var(--green2);display:grid;place-items:center;font-size:17px;flex-shrink:0}.rowmain{flex:1;min-width:0}.rowmain b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rowmain small{color:var(--muted)}.rowvalue{text-align:right;font-weight:750;white-space:nowrap}.empty{padding:24px;text-align:center;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:16px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #00000008}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:60px;padding:5px}nav button span{font-size:20px}nav button.active{color:var(--green);font-weight:800}
+.page{display:none}.page.active{display:block}
+form{display:grid;gap:12px}.field{display:grid;gap:5px}.field label{font-size:13px;color:var(--muted);font-weight:650}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--text);outline:none}.field input:focus,.field select:focus{border-color:var(--green)}
+.modal{position:fixed;inset:0;background:#0008;z-index:10;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal.open{display:flex}.sheet{background:var(--panel);color:var(--text);width:min(100%,560px);border-radius:22px 22px 16px 16px;padding:20px;max-height:92vh;overflow:auto}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sheethead h2{margin:0}.close{border:0;background:var(--bg);color:var(--text);border-radius:10px;width:35px;height:35px;font-size:20px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:12px 0}.pill{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 12px;border-radius:99px;white-space:nowrap}.pill.active{background:var(--green2);color:var(--green);border-color:transparent;font-weight:700}
+.notice{padding:13px;border-radius:14px;background:var(--green2);color:var(--text);font-size:13px}.notice.warn{background:var(--red2)}.smallbtn{border:0;background:none;color:var(--red);font-size:12px;padding:5px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 0}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}.modal{align-items:center}.sheet{border-radius:22px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">M</div> Meu Financeiro</div><button class="iconbtn" id="themeBtn" aria-label="Alternar tema">☾</button></header>
+<main>
+<section class="page active" id="homePage">
+<h1>Olá! Vamos cuidar do seu dinheiro.</h1><div class="sub">Seu resumo financeiro em um só lugar.</div>
+<div class="monthrow"><b>Visão do mês</b><input type="month" id="monthPick"></div>
+<div class="balance"><div class="label">Saldo disponível estimado</div><div class="amount" id="balance">R$ 0,00</div><div class="balancegrid"><div><span>Receitas</span><strong id="income">R$ 0,00</strong></div><div><span>Despesas realizadas</span><strong id="expense">R$ 0,00</strong></div></div></div>
+<div class="cards">
+<div class="card"><div class="k">Contas a pagar</div><div class="v" id="pending">R$ 0,00</div></div>
+<div class="card"><div class="k">Livre após compromissos</div><div class="v" id="free">R$ 0,00</div></div>
+<div class="card"><div class="k">Limite mensal restante</div><div class="v" id="budgetRemain">Não definido</div></div>
+<div class="card"><div class="k">Reserva acumulada</div><div class="v" id="reserveTotal">R$ 0,00</div></div>
+</div>
+<div class="section"><div class="sectionhead"><h2>Acesso rápido</h2></div><div class="actions">
+<button onclick="openTransaction('income')">＋ Adicionar receita<small>Salário, pagamentos e extras</small></button>
+<button onclick="openTransaction('expense')">－ Adicionar despesa<small>Compras e gastos do dia a dia</small></button>
+<button onclick="openBill()">▣ Nova conta a pagar<small>Vencimentos e compromissos</small></button>
+<button onclick="openBudget()">◎ Definir limite do mês<small>Planeje quanto pode gastar</small></button>
+</div></div>
+<div class="section"><div class="sectionhead"><h2>Movimentações recentes</h2><button class="btn ghost" onclick="showPage('transactions')">Ver todas</button></div><div id="recent"></div></div>
+<div class="section"><div class="sectionhead"><h2>Contas próximas</h2><button class="btn ghost" onclick="showPage('bills')">Ver contas</button></div><div id="upcoming"></div></div>
+</section>
+
+<section class="page" id="transactionsPage"><h1>Movimentações</h1><div class="sub">Tudo o que entra e sai do seu bolso.</div><div class="tabs"><button class="pill active" data-filter="all">Todas</button><button class="pill" data-filter="income">Receitas</button><button class="pill" data-filter="expense">Despesas</button></div><div id="transactionList"></div></section>
+<section class="page" id="billsPage"><h1>Contas a pagar</h1><div class="sub">Cadastre compromissos para não ser pega de surpresa.</div><div style="margin:16px 0"><button class="btn" onclick="openBill()">＋ Adicionar conta</button></div><div id="billList"></div></section>
+<section class="page" id="planningPage"><h1>Planejamento</h1><div class="sub">Defina limites e acompanhe sua reserva.</div><div class="section card"><h2>Limite de gastos do mês</h2><div class="field"><label>Quanto você quer gastar no máximo?</label><input id="budgetInput" type="number" min="0" step="0.01" placeholder="Ex.: 1800,00"></div><button class="btn" style="margin-top:12px" onclick="saveBudget()">Salvar limite</button><div id="budgetStatus" class="sub" style="margin-top:12px"></div></div><div class="section card"><h2>Minha reserva financeira</h2><div class="field"><label>Valor que deseja separar neste mês</label><input id="reserveInput" type="number" min="0" step="0.01" placeholder="Ex.: 200,00"></div><button class="btn" style="margin-top:12px" onclick="saveReserve()">Atualizar reserva</button><div class="sub" id="reserveStatus" style="margin-top:10px"></div></div><div class="section card"><h2>Resumo do planejamento</h2><div id="planningSummary"></div></div></section>
+<section class="page" id="reportsPage"><h1>Relatórios</h1><div class="sub">Entenda seus hábitos financeiros.</div><div class="monthrow"><b>Mês analisado</b><input type="month" id="reportMonth"></div><div class="cards"><div class="card"><div class="k">Receitas</div><div class="v green" id="rIncome">R$ 0,00</div></div><div class="card"><div class="k">Despesas</div><div class="v red" id="rExpense">R$ 0,00</div></div></div><div class="card"><h2>Despesas por categoria</h2><div id="categoryReport"></div></div><div class="section card"><h2>Comparativo</h2><div id="comparison"></div></div></section>
+<section class="page" id="settingsPage"><h1>Configurações</h1><div class="sub">Seus dados ficam armazenados neste aparelho/navegador.</div><div class="section card"><h2>Backup dos seus dados</h2><p class="sub">Exporte uma cópia de segurança. Se trocar de celular ou limpar os dados do navegador, use o arquivo para restaurar suas informações.</p><button class="btn" onclick="exportData()">Exportar backup</button><div style="height:10px"></div><label class="btn ghost" style="display:inline-block">Importar backup<input type="file" id="importFile" accept="application/json" hidden onchange="importData(event)"></label></div><div class="section card"><h2>Privacidade</h2><p class="sub">Este aplicativo não conecta ao banco, não envia seus lançamentos para um servidor e não exige cadastro. Quem tiver acesso desbloqueado ao seu aparelho poderá visualizar os dados.</p></div><div class="section card"><h2>Apagar dados</h2><p class="sub">Esta ação remove permanentemente os lançamentos salvos neste navegador. Exporte um backup antes, se quiser guardá-los.</p><button class="btn danger" onclick="clearData()">Apagar todos os meus dados</button></div></section>
+<footer>Meu Financeiro • Seu dinheiro, sob seu controle.</footer>
+</main>
+<nav>
+<button class="active" data-page="home"><span>⌂</span>Início</button><button data-page="transactions"><span>⇄</span>Movimentos</button><button data-page="bills"><span>▣</span>Contas</button><button data-page="planning"><span>◎</span>Planejar</button><button data-page="reports"><span>▥</span>Relatórios</button>
+</nav>
+<div class="modal" id="modal"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">Novo lançamento</h2><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<script>
+const KEY='meuFinanceiro_v1';
+const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const today=()=>new Date().toISOString().slice(0,10);
+const month=()=>document.getElementById('monthPick').value||today().slice(0,7);
+let state=load(), filter='all';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{transactions:[],bills:[],budgets:{},reserves:{},theme:'light'}}catch(e){return {transactions:[],bills:[],budgets:{},reserves:{},theme:'light'}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function sum(a){return a.reduce((s,x)=>s+Number(x.amount||0),0)}
+function txMonth(m){return state.transactions.filter(x=>x.date.startsWith(m))}
+function billsMonth(m){return state.bills.filter(x=>x.due.startsWith(m))}
+function totals(m){let t=txMonth(m),inc=sum(t.filter(x=>x.type==='income')),exp=sum(t.filter(x=>x.type==='expense')),pending=sum(billsMonth(m).filter(x=>!x.paid));return {inc,exp,pending,balance:inc-exp,free:inc-exp-pending}}
+function render(){
+ const m=month(),t=totals(m),budget=Number(state.budgets[m]||0),reserve=Number(state.reserves[m]||0);
+ document.getElementById('balance').textContent=money(t.balance);document.getElementById('income').textContent=money(t.inc);document.getElementById('expense').textContent=money(t.exp);document.getElementById('pending').textContent=money(t.pending);document.getElementById('free').textContent=money(t.free);document.getElementById('budgetRemain').textContent=budget?money(budget-t.exp):'Não definido';document.getElementById('reserveTotal').textContent=money(Object.values(state.reserves).reduce((a,b)=>a+Number(b||0),0));
+ document.getElementById('budgetInput').value=budget||'';document.getElementById('reserveInput').value=reserve||'';
+ document.getElementById('budgetStatus').textContent=budget?`Você já usou ${money(t.exp)} de ${money(budget)} do limite.`:'Defina um limite para acompanhar seus gastos.';
+ document.getElementById('reserveStatus').textContent=`Reserva planejada para ${m.split('-').reverse().join('/')}: ${money(reserve)}`;
+ const pct=budget?Math.min(100,t.exp/budget*100):0;
+ document.getElementById('planningSummary').innerHTML=`<p>Receitas: <b>${money(t.inc)}</b></p><p>Despesas: <b>${money(t.exp)}</b></p><p>Contas ainda não pagas: <b>${money(t.pending)}</b></p><p>Disponível após contas: <b class="${t.free<0?'red':'green'}">${money(t.free)}</b></p><div class="progress"><i style="width:${pct}%;${pct>100?'background:var(--red)':''}"></i></div><small class="sub">${budget?Math.round(pct)+'% do limite utilizado':'Sem limite mensal definido'}</small>`;
+ const recent=[...txMonth(m)].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);document.getElementById('recent').innerHTML=recent.length?recent.map(txHTML).join(''):'<div class="empty">Nenhuma movimentação neste mês.</div>';
+ const up=billsMonth(m).filter(x=>!x.paid).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);document.getElementById('upcoming').innerHTML=up.length?up.map(billHTML).join(''):'<div class="empty">Nenhuma conta pendente cadastrada.</div>';
+ renderTransactions();renderBills();renderReports();
+}
+function txHTML(x){return `<div class="rowitem"><div class="dot">${x.type==='income'?'↙':'↗'}</div><div class="rowmain"><b>${esc(x.name)}</b><small>${esc(x.category)} • ${x.date.split('-').reverse().join('/')}</small></div><div class="rowvalue ${x.type==='income'?'green':'red'}">${x.type==='income'?'+':'−'} ${money(x.amount)}<br><button class="smallbtn" onclick="deleteTx('${x.id}')">Excluir</button></div></div>`}
+function billHTML(x){return `<div class="rowitem"><div class="dot">▣</div><div class="rowmain"><b>${esc(x.name)}</b><small>Vence em ${x.due.split('-').reverse().join('/')} ${x.paid?'• Paga':'• Pendente'}</small></div><div class="rowvalue">${money(x.amount)}<br>${x.paid?'<span class="green">Paga</span>':`<button class="smallbtn" onclick="payBill('${x.id}')">Marcar paga</button>`}</div></div>`}
+function renderTransactions(){let arr=[...state.transactions].filter(x=>x.date.startsWith(month())&&(filter==='all'||x.type===filter)).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('transactionList').innerHTML=arr.length?arr.map(txHTML).join(''):'<div class="empty">Nenhum lançamento encontrado.</div>'}
+function renderBills(){let arr=[...state.bills].sort((a,b)=>a.due.localeCompare(b.due));document.getElementById('billList').innerHTML=arr.length?arr.map(billHTML).join(''):'<div class="empty">Você ainda não cadastrou contas.</div>'}
+function renderReports(){let m=document.getElementById('reportMonth').value||month(),t=totals(m);document.getElementById('rIncome').textContent=money(t.inc);document.getElementById('rExpense').textContent=money(t.exp);let cats={};txMonth(m).filter(x=>x.type==='expense').forEach(x=>cats[x.category]=(cats[x.category]||0)+Number(x.amount));let list=Object.entries(cats).sort((a,b)=>b[1]-a[1]);document.getElementById('categoryReport').innerHTML=list.length?list.map(([c,v])=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between"><b>${esc(c)}</b><span>${money(v)}</span></div><div class="progress"><i style="width:${t.exp?Math.min(100,v/t.exp*100):0}%"></i></div></div>`).join(''):'<div class="empty">Sem despesas para mostrar.</div>';let prev=new Date(m+'-02');prev.setMonth(prev.getMonth()-1);let pm=prev.toISOString().slice(0,7),pt=totals(pm);document.getElementById('comparison').innerHTML=`<p>Mês anterior (${pm.split('-').reverse().join('/')}): despesas de <b>${money(pt.exp)}</b></p><p>Este mês: despesas de <b>${money(t.exp)}</b></p><p>${t.exp>pt.exp?'Você gastou '+money(t.exp-pt.exp)+' a mais que no mês anterior.':t.exp<pt.exp?'Você gastou '+money(pt.exp-t.exp)+' a menos que no mês anterior.':'Seus gastos foram iguais aos do mês anterior.'}</p>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openModal(title,body){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=body;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+const cats=['Moradia','Alimentação','Mercado','Transporte','Combustível','Saúde','Educação','Filhos','Lazer','Compras pessoais','Pets','Assinaturas','Salário','Renda extra','Outros'];
+function openTransaction(type){let is=type==='income';openModal(is?'Adicionar receita':'Adicionar despesa',`<form id="txForm"><div class="field"><label>Descrição</label><input name="name" required maxlength="60" placeholder="${is?'Ex.: Salário':'Ex.: Supermercado'}"></div><div class="field"><label>Valor (R$)</label><input name="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></div><div class="field"><label>Categoria</label><select name="category">${cats.map(c=>`<option ${((is&&['Salário','Renda extra'].includes(c))||(!is&&c==='Outros'))?'selected':''}>${c}</option>`).join('')}</select></div><div class="field"><label>Data</label><input name="date" type="date" value="${today()}" required></div><div class="field"><label>Observação (opcional)</label><input name="note" maxlength="120" placeholder="Detalhes"></div><button class="btn">Salvar lançamento</button></form>`);document.getElementById('txForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);state.transactions.push({id:id(),type,name:f.get('name').trim(),amount:Number(f.get('amount')),category:f.get('category'),date:f.get('date'),note:f.get('note')});closeModal();save()}}
+function openBill(){openModal('Adicionar conta a pagar',`<form id="billForm"><div class="field"><label>Nome da conta</label><input name="name" required placeholder="Ex.: Conta de luz"></div><div class="field"><label>Valor (R$)</label><input name="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></div><div class="field"><label>Vencimento</label><input name="due" type="date" value="${today()}" required></div><button class="btn">Salvar conta</button></form>`);document.getElementById('billForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);state.bills.push({id:id(),name:f.get('name').trim(),amount:Number(f.get('amount')),due:f.get('due'),paid:false});closeModal();save()}}
+function payBill(i){let b=state.bills.find(x=>x.id===i);if(!b)return;if(confirm('Marcar esta conta como paga? O valor será lançado também como despesa.')){b.paid=true;state.transactions.push({id:id(),type:'expense',name:b.name,amount:b.amount,category:'Contas',date:today(),note:'Conta paga'});save()}}
+function deleteTx(i){if(confirm('Excluir este lançamento?')){state.transactions=state.transactions.filter(x=>x.id!==i);save()}}
+function saveBudget(){state.budgets[month()]=Math.max(0,Number(document.getElementById('budgetInput').value||0));save()}
+function saveReserve(){state.reserves[month()]=Math.max(0,Number(document.getElementById('reserveInput').value||0));save()}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(p+'Page').classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='reports')renderReports();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderTransactions()});
+document.getElementById('monthPick').value=today().slice(0,7);document.getElementById('reportMonth').value=today().slice(0,7);
+document.getElementById('monthPick').onchange=()=>render();document.getElementById('reportMonth').onchange=renderReports;
+function applyTheme(){document.documentElement.dataset.theme=state.theme||'light';document.getElementById('themeBtn').textContent=state.theme==='dark'?'☀':'☾';document.querySelector('meta[name="theme-color"]').content=state.theme==='dark'?'#111914':'#f5f7f5'}
+document.getElementById('themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';localStorage.setItem(KEY,JSON.stringify(state));applyTheme()};
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-meu-financeiro-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.transactions)||!Array.isArray(d.bills))throw Error();if(confirm('Importar este backup? Os dados atuais serão substituídos.')){state={transactions:d.transactions,bills:d.bills,budgets:d.budgets||{},reserves:d.reserves||{},theme:d.theme||'light'};save();applyTheme();alert('Backup importado!')}}catch(err){alert('Não foi possível ler este backup.')}};r.readAsText(file)}
+function clearData(){if(confirm('Tem certeza? Todos os lançamentos, contas e planejamentos serão apagados.')){state={transactions:[],bills:[],budgets:{},reserves:{},theme:state.theme};save()}}
+applyTheme();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
