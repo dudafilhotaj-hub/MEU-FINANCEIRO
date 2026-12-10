@@ -46,7 +46,7 @@ function toAppTransaction(tx) {
     pluggyId: tx.id,
     type,
     amount,
-    date: String(tx.date || "").slice(0, 10),
+    date: String(tx.date || tx.createdAt || "").slice(0, 10),
     description: tx.description || "Movimentação Santander",
     category: tx.category || "Outros",
     source: "santander-pluggy",
@@ -60,12 +60,18 @@ module.exports = async (req, res) => {
     }
 
     const apiKey = await getApiKey();
+    // Diagnóstico: verifica o item antes de listar contas.
+    // Se o Item ID não apontar para um item MeuPluggy conectado,
+    // ou a autorização tiver expirado, as contas voltam vazias.
+    const item = await pluggyGet(apiKey, `/items/${process.env.PLUGGY_ITEM_ID}`);
     const accountsData = await pluggyGet(apiKey, `/accounts?itemId=${process.env.PLUGGY_ITEM_ID}`);
     const accounts = accountsData.results ?? accountsData;
 
     const transactions = [];
     for (const account of accounts) {
-      const txData = await pluggyGet(apiKey, `/transactions?accountId=${account.id}`);
+      // A Pluggy desligou o endpoint antigo /transactions em junho/2026;
+      // o atual é /v2/transactions.
+      const txData = await pluggyGet(apiKey, `/v2/transactions?accountId=${account.id}`);
       const list = txData.results ?? txData;
       for (const tx of list) transactions.push(toAppTransaction(tx));
     }
@@ -74,6 +80,13 @@ module.exports = async (req, res) => {
     transactions.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
     return res.status(200).json({
+      item: {
+        status: item.status,
+        executionStatus: item.executionStatus,
+        connectorName: item.connector?.name,
+        consentExpiresAt: item.consentExpiresAt,
+        error: item.error || null,
+      },
       accounts: accounts.map((a) => ({
         id: a.id,
         name: a.name,
