@@ -59,6 +59,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 0}
 <button onclick="openTransaction('expense')">－ Adicionar despesa<small>Compras e gastos do dia a dia</small></button>
 <button onclick="openBill()">▣ Nova conta a pagar<small>Vencimentos e compromissos</small></button>
 <button onclick="openBudget()">◎ Definir limite do mês<small>Planeje quanto pode gastar</small></button>
+ <button onclick="syncBank()">⇄ Sincronizar com o banco<small>Busca as movimentações do Santander</small></button>
 </div></div>
 <div class="section"><div class="sectionhead"><h2>Movimentações recentes</h2><button class="btn ghost" onclick="showPage('transactions')">Ver todas</button></div><div id="recent"></div></div>
 <div class="section"><div class="sectionhead"><h2>Contas próximas</h2><button class="btn ghost" onclick="showPage('bills')">Ver contas</button></div><div id="upcoming"></div></div>
@@ -82,6 +83,23 @@ const today=()=>new Date().toISOString().slice(0,10);
 const month=()=>document.getElementById('monthPick').value||today().slice(0,7);
 let state=load(), filter='all';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{transactions:[],bills:[],budgets:{},reserves:{},theme:'light'}}catch(e){return {transactions:[],bills:[],budgets:{},reserves:{},theme:'light'}}}
+ async function syncBank(){
+  try{
+    const res = await fetch('/api/sync-pluggy');
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Falha na sincronização');
+    let added = 0;
+    for(const tx of data.transactions || []){
+      if(state.transactions.some(x => x.id === tx.id)) continue;
+      state.transactions.push({...tx, name: tx.description});
+      added++;
+    }
+    save();
+    alert(`Sincronizado! ${added} movimentação(ões) nova(s) do Santander.`);
+  }catch(e){
+    alert('Não consegui sincronizar: ' + e.message);
+  }
+ }
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function sum(a){return a.reduce((s,x)=>s+Number(x.amount||0),0)}
